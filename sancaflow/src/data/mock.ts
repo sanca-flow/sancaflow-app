@@ -4,9 +4,9 @@ export type IconName = ComponentProps<typeof Ionicons>['name'];
 export const assets = {
   logo: require('../../assets/images/SancaFlow logo.png'),
   avatar: require('../../assets/images/figma/avatar.png'),
-  futsal: require('../../assets/images/figma/futsal.png'),
-  parque: require('../../assets/images/figma/parque.png'),
-  basquete: require('../../assets/figma/images/basquete.png'),
+  futsal: require('../../assets/figma/images/futsal.png'),
+  parque: require('../../assets/figma/images/parque.png'),
+  basquete: require('../../assets/figma/images/quadra.png'),
   welcome: [
     require('../../assets/images/Background.png'),
     require('../../assets/images/Background-1.png'),
