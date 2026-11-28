@@ -16,7 +16,9 @@ function publicUser(row) {
     document: row.document,
     address: row.address,
     responsibleName: row.responsible_name,
-    avatarUrl: row.avatar_url,
+    avatarUrl: row.avatar_url?.startsWith('data:image/')
+      ? '/users/me/avatar?v=' + new Date(row.updated_at).getTime()
+      : row.avatar_url,
     locationLabel: row.location_label,
     notificationsEnabled: row.notifications_enabled,
     createdAt: row.created_at,
@@ -47,9 +49,9 @@ async function register(data) {
   const passwordHash = await bcrypt.hash(data.password, 12);
   const result = await pool.query(
     `INSERT INTO users (
-       name, email, password_hash, role, phone, document, address, responsible_name
+       name, email, password_hash, role, phone, document, address, responsible_name, avatar_url
      )
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
      RETURNING *`,
     [
       data.name,
@@ -60,6 +62,7 @@ async function register(data) {
       data.document || null,
       data.address || null,
       data.responsibleName || null,
+      data.avatarUrl || null,
     ],
   );
 

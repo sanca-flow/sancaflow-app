@@ -1,6 +1,6 @@
 # SancaFlow API
 
-API REST em Node.js e Express, separada do aplicativo Expo. O front end não foi alterado. Persistência em PostgreSQL; senhas com bcrypt; autenticação JWT; validação com Zod; consultas parametrizadas; autorização por perfil e proprietário; cabeçalhos de segurança e limite de tentativas de autenticação.
+API REST em Node.js e Express, separada do aplicativo Expo. O aplicativo Expo consome as rotas versionadas desta API. Persistência em PostgreSQL; senhas com bcrypt; autenticação JWT; validação com Zod; consultas parametrizadas; autorização por perfil e proprietário; cabeçalhos de segurança e limite de tentativas de autenticação.
 
 ## Requisitos e inicialização
 
@@ -95,7 +95,7 @@ Formato de sucesso: `{ "data": ... }`. Listagens incluem `data` e `pagination`. 
 
 ## Recuperação de senha
 
-A API persiste tokens de uso único com validade de 30 minutos, invalida tokens anteriores e envia o link via SMTP. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` e `PASSWORD_RESET_URL` no `.env`; em produção essa configuração é obrigatória. O link enviado aponta para o cliente, que deve ler `token` da URL e chamar `POST /api/v1/auth/reset-password`. O endpoint não revela se um e-mail existe nem devolve o token na resposta. Sem SMTP, a API em desenvolvimento responde `503 PASSWORD_RESET_UNAVAILABLE`.
+A API persiste tokens de uso único com validade de 30 minutos, invalida tokens anteriores e envia o link via SMTP. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` e `PASSWORD_RESET_URL` no `.env`; em produção essa configuração é obrigatória. Aponte `PASSWORD_RESET_URL` para a rota web `/forgot-password` do app. A tela lê `token` da URL e chama `POST /api/v1/auth/reset-password`. O endpoint não revela se um e-mail existe nem devolve o token na resposta. Sem SMTP, a API em desenvolvimento responde `503 PASSWORD_RESET_UNAVAILABLE`.
 
 `GET /api/v1/activities` e `GET /api/v1/activities/:id` incluem `participants`, `reviewCount` e `averageRating`. Avaliações podem ser listadas de forma paginada em `GET /api/v1/:activityId/reviews`. O painel institucional calcula contagens a partir dos registros persistidos, sem depender de métricas demonstrativas do cliente.
 

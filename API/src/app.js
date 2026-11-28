@@ -27,7 +27,11 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Authorization', 'Content-Type'],
 }));
-app.use(express.json({ limit: '100kb', strict: true }));
+const regularJson = express.json({ limit: '100kb', strict: true });
+app.use((req, res, next) => {
+  const upload = /^(POST \/api\/v1\/(auth\/register|activities)|PATCH \/api\/v1\/(users\/me|activities\/[^/]+))\/?$/i.test(req.method + ' ' + req.path);
+  return upload ? next() : regularJson(req, res, next);
+});
 app.use(
   '/api',
   rateLimit({

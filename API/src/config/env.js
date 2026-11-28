@@ -17,7 +17,7 @@ const envSchema = z.object({
     .default('true')
     .transform((value) => value === 'true'),
   JWT_SECRET: z.string().min(32),
-  JWT_EXPIRES_IN: z.string().default('1h'),
+  JWT_EXPIRES_IN: z.string().default('30d'),
   CORS_ORIGIN: z.string().default('http://localhost:8081'),
   // Set this to the number of trusted reverse proxies in front of Express.
   // Keeping it disabled by default prevents clients spoofing X-Forwarded-For.

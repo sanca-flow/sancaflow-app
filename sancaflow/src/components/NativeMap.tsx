@@ -1,9 +1,56 @@
-import React from 'react';
-import {View,StyleSheet} from 'react-native';
-import MapView,{Marker} from 'react-native-maps';
+import React, {useEffect,useRef,useState} from 'react';
+import {Platform,StyleSheet,View} from 'react-native';
+import MapView,{Marker,PROVIDER_GOOGLE} from 'react-native-maps';
 import {CategoryIcon} from './ui';
+import {hasCoordinates,placeKey,type Coordinates} from '../data/coordinates';
 import {type Activity} from '../data/mock';
-export type MapProps={items:Activity[];selectedId?:string;onSelect?:(id:string)=>void;preview?:boolean};
-export default function NativeMap({items,selectedId,onSelect,preview=false}:MapProps){
- return <MapView style={StyleSheet.absoluteFill} initialRegion={{latitude:-23.623,longitude:-46.571,latitudeDelta:.034,longitudeDelta:.027}} showsPointsOfInterests={false} showsCompass={!preview} toolbarEnabled={false} scrollEnabled={!preview} zoomEnabled={!preview} rotateEnabled={!preview} accessibilityLabel="Mapa de atividades em São Caetano do Sul">{items.map(item=><Marker key={item.id} identifier={item.id} coordinate={{latitude:item.latitude,longitude:item.longitude}} title={item.title} description={item.address} onPress={()=>onSelect?.(item.id)}><View style={{padding:4,borderRadius:30,backgroundColor:selectedId===item.id?'#425FF7':'#FFF'}}><CategoryIcon id={item.category} size={32}/></View></Marker>)}</MapView>;
+
+const googleMapStyle = [
+ {featureType:'poi',stylers:[{visibility:'off'}]},
+ {featureType:'transit',stylers:[{visibility:'off'}]},
+ {elementType:'labels',stylers:[{visibility:'off'}]},
+];
+
+export type MapProps={
+ items:Activity[];
+ selectedId?:string;
+ onSelect?:(id:string)=>void;
+ preview?:boolean;
+ location?:{coordinates:Coordinates};
+};
+
+export default function NativeMap({items,selectedId,onSelect,preview=false,location}:MapProps){
+ const map=useRef<MapView>(null);
+ const [ready,setReady]=useState(false);
+ useEffect(()=>{
+  if(ready&&location)map.current?.animateCamera({center:location.coordinates},{duration:400});
+ },[ready,location]);
+
+ const markers=new Map<string,Activity & Coordinates>();
+ for(const item of items){
+  if(!hasCoordinates(item))continue;
+  const key=placeKey(item);
+  if(!markers.has(key)||item.id===selectedId)markers.set(key,item);
+ }
+ return (
+  <MapView ref={map} style={StyleSheet.absoluteFill}
+   provider={Platform.OS==='android'?PROVIDER_GOOGLE:undefined}
+   customMapStyle={Platform.OS==='android'?googleMapStyle:undefined}
+   showsBuildings={false} showsTraffic={false} showsIndoors={false}
+   initialRegion={{latitude:-23.623,longitude:-46.571,latitudeDelta:.034,longitudeDelta:.027}}
+   onMapReady={()=>setReady(true)} showsPointsOfInterests={false} showsCompass={!preview}
+   showsMyLocationButton={false} moveOnMarkerPress={false} toolbarEnabled={false}
+   scrollEnabled={!preview} zoomEnabled={!preview} rotateEnabled={!preview}
+   accessibilityLabel="Mapa de atividades em São Caetano do Sul">
+   {[...markers].map(([key,item])=>(
+    <Marker key={key} identifier={key} coordinate={{latitude:item.latitude,longitude:item.longitude}}
+     title={item.title} description={item.address} onPress={()=>onSelect?.(item.id)}>
+     <View style={{padding:4,borderRadius:30,backgroundColor:selectedId===item.id?'#425FF7':'#FFF'}}>
+      <CategoryIcon id={item.category} size={32}/>
+     </View>
+    </Marker>
+   ))}
+   {location&&<Marker coordinate={location.coordinates} title="Minha localização" pinColor="blue"/>}
+  </MapView>
+ );
 }

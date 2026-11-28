@@ -21,6 +21,7 @@ function toActivity(row) {
     latitude: row.latitude,
     longitude: row.longitude,
     capacity: row.capacity,
+    maximumAge: row.maximum_age ?? null,
     imageUrl: row.image_url,
     participants: Number(row.participants || 0),
     reviewCount: Number(row.review_count || 0),
@@ -33,7 +34,11 @@ function toActivity(row) {
 
 const selectActivity = `
   SELECT
-    a.*,
+    a.id, a.owner_id, a.title, a.category, a.type, a.date, a.time, a.address, a.schedule,
+    a.latitude, a.longitude, a.capacity, a.maximum_age, a.description, a.created_at, a.updated_at,
+    CASE WHEN a.image_url LIKE 'data:image/%'
+      THEN '/activities/' || a.id::text || '/image?v=' || extract(epoch FROM a.updated_at)::text
+      ELSE a.image_url END AS image_url,
     u.name AS institution_name,
     (SELECT COUNT(*)::int FROM enrollments e
      WHERE e.activity_id = a.id AND e.status = 'active') AS participants,
@@ -143,6 +148,7 @@ const insertColumns = {
   latitude: 'latitude',
   longitude: 'longitude',
   capacity: 'capacity',
+  maximumAge: 'maximum_age',
   imageUrl: 'image_url',
   description: 'description',
 };

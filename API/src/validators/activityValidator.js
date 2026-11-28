@@ -1,4 +1,6 @@
 const { z } = require('zod');
+const {imageValidator} = require('./avatarValidator');
+const activityImage=imageValidator(20);
 
 const id = z.string().uuid();
 const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((date) => {
@@ -25,7 +27,8 @@ const activityFields = {
   latitude: z.number().min(-90).max(90).optional(),
   longitude: z.number().min(-180).max(180).optional(),
   capacity: z.number().int().min(0).nullable().optional(),
-  imageUrl: z.string().url().max(2048).nullable().optional(),
+  maximumAge: z.number().int().min(0).max(130).nullable().optional(),
+  imageUrl: activityImage.nullable().optional(),
   description: z.string().max(5000).default(''),
 };
 
@@ -34,6 +37,8 @@ const show = z.object({
   params: z.object({ id }),
   query: z.object({}),
 });
+
+const image = show.extend({query:z.object({v:z.string().max(40).optional()})});
 
 const create = z.object({
   body: z.object(activityFields).strict(),
@@ -67,4 +72,4 @@ const list = z.object({
   }).strict().refine((query) => !query.dateFrom || !query.dateTo || query.dateFrom <= query.dateTo),
 });
 
-module.exports = { id, show, create, update, list };
+module.exports = { id, show, image, create, update, list };

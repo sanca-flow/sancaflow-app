@@ -23,6 +23,7 @@ const authLimiter = rateLimit({
 router.post(
   '/register',
   authLimiter,
+  express.json({ limit: '7mb', strict: true }),
   validate(validator.register),
   asyncHandler(controller.register),
 );

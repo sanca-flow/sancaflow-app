@@ -1,20 +1,57 @@
-import React,{useState} from 'react';
-import {View} from 'react-native';
-import {FigmaImage,logoCrop} from './FigmaImage';
+import React,{useEffect,useRef,useState} from 'react';
+import {AccessibilityInfo,Animated,Easing,Platform,StyleSheet,View} from 'react-native';
+import {Image} from 'expo-image';
+
+import {Logo} from './ui';
+
 const photos=[
- {source:require('../../assets/figma/images/welcome/0.png'),x:32,y:46,bw:79.299,bh:100.588,w:63.629,h:90.344,angle:-10.7017,crop:{m00:0.4583590030670166,m02:0.44656872749328613,m11:1.00041925907135,m12:-0.0011992536019533873}},
- {source:require('../../assets/figma/images/welcome/1.png'),x:150,y:10,bw:74.974,bh:95.119,w:60.179,h:85.444,angle:10.68},
- {source:require('../../assets/figma/images/welcome/2.png'),x:48,y:287.43,bw:50.331,bh:71.102,w:49.829,h:70.749,angle:-0.41},
- {source:require('../../assets/figma/images/welcome/3.png'),x:144.99,y:323.54,bw:66.442,bh:81.235,w:49.829,h:70.749,angle:-15},
- {source:require('../../assets/figma/images/welcome/4.png'),x:255.16,y:262,bw:70.147,bh:83.117,w:49.829,h:70.749,angle:19},
- {source:require('../../assets/figma/images/welcome/5.png'),x:264,y:50,bw:75.562,bh:108.851,w:55,h:99.143,angle:-12.78},
+ require('../../assets/figma/images/welcome/0.png'),
+ require('../../assets/figma/images/welcome/1.png'),
+ require('../../assets/figma/images/welcome/2.png'),
+ require('../../assets/figma/images/welcome/3.png'),
+ require('../../assets/figma/images/welcome/4.png'),
+ require('../../assets/figma/images/welcome/5.png'),
 ];
+const steps=Array.from({length:49},(_,index)=>index/48);
+const turn=2*Math.PI;
+
 export function WelcomeCollage(){
- const [width,setWidth]=useState(373);const scale=width/373;
- return <View onLayout={({nativeEvent:{layout}})=>setWidth(layout.width)} style={{width:'100%',aspectRatio:373/444,overflow:'hidden'}}>
-  {photos.map((photo,index)=><View key={index} style={{position:'absolute',left:photo.x*scale,top:photo.y*scale,width:photo.bw*scale,height:photo.bh*scale,alignItems:'center',justifyContent:'center'}}>
-   <FigmaImage source={photo.source} crop={photo.crop} style={{width:photo.w*scale,height:photo.h*scale,borderRadius:8*scale,transform:[{rotate:photo.angle+'deg'}]}}/>
-  </View>)}
-  <FigmaImage source={require('../../assets/figma/images/logo-original.png')} crop={logoCrop} label="SancaFlow" style={{position:'absolute',left:35*scale,top:168*scale,width:303*scale,height:73*scale}}/>
+ const [{width,height},setSize]=useState({width:0,height:0});
+ const progress=useRef(new Animated.Value(0)).current;
+ useEffect(()=>{
+  let mounted=true;
+  const animation=Animated.loop(Animated.timing(progress,{toValue:1,duration:42000,easing:Easing.linear,useNativeDriver:Platform.OS!=='web',isInteraction:false}));
+  function update(reduce:boolean){
+   animation.stop();progress.setValue(0);
+   if(!reduce)animation.start();
+  }
+  AccessibilityInfo.isReduceMotionEnabled().then(reduce=>{if(mounted)update(reduce);},()=>{});
+  const subscription=AccessibilityInfo.addEventListener('reduceMotionChanged',update);
+  return ()=>{mounted=false;animation.stop();subscription.remove();};
+ },[progress]);
+
+ const cardWidth=Math.min(78,width*.19,height*.24);
+ const cardHeight=cardWidth*1.26;
+ const radiusX=Math.max(0,width*.5-cardWidth*.67);
+ const radiusY=Math.max(0,height*.5-cardHeight*.62);
+ return <View style={styles.stage} onLayout={({nativeEvent:{layout}})=>setSize({width:layout.width,height:layout.height})}>
+  {cardWidth>0&&photos.map((source,index)=>{
+   const phase=(index+.45)*turn/photos.length;
+   const translateX=progress.interpolate({inputRange:steps,outputRange:steps.map(step=>Math.cos(step*turn+phase)*radiusX)});
+   const translateY=progress.interpolate({inputRange:steps,outputRange:steps.map(step=>Math.sin(step*turn+phase)*radiusY)});
+   return <Animated.View key={index} accessible={false} style={[styles.photo,{
+    width:cardWidth,height:cardHeight,left:(width-cardWidth)/2,top:(height-cardHeight)/2,
+    transform:[{translateX},{translateY},{rotate:(index%2===0?-10:10)+'deg'}],
+   }]}>
+    <Image source={source} contentFit="cover" contentPosition="center" style={StyleSheet.absoluteFill}/>
+   </Animated.View>;
+  })}
+  <Logo style={styles.logo} aspectRatio={303/73}/>
  </View>;
 }
+
+const styles=StyleSheet.create({
+ stage:{flex:1,minHeight:0,width:'100%',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+ photo:{position:'absolute',overflow:'hidden',borderRadius:10,backgroundColor:'#F1EFEB'},
+ logo:{width:'60%',maxWidth:260,zIndex:1},
+});

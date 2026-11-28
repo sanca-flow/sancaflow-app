@@ -30,11 +30,14 @@ CREATE TABLE IF NOT EXISTS activities (
   latitude DOUBLE PRECISION,
   longitude DOUBLE PRECISION,
   capacity INTEGER CHECK (capacity IS NULL OR capacity >= 0),
+  maximum_age SMALLINT CHECK (maximum_age BETWEEN 0 AND 130),
   image_url TEXT,
   description TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE activities ADD COLUMN IF NOT EXISTS maximum_age SMALLINT CHECK (maximum_age BETWEEN 0 AND 130);
+
 CREATE INDEX IF NOT EXISTS activities_date_idx ON activities(date);
 CREATE INDEX IF NOT EXISTS activities_category_idx ON activities(category);
 CREATE INDEX IF NOT EXISTS activities_owner_idx ON activities(owner_id);

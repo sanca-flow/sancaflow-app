@@ -10,11 +10,11 @@ Aplicação para descobrir e organizar atividades esportivas e de lazer em São 
 | `API/` | API Express, autenticação, validação e schema PostgreSQL |
 | `docker/` | Dockerfiles do app e da API |
 
-O app ainda usa dados demonstrativos em algumas telas. A API pode ser executada separadamente enquanto a integração do cliente é desenvolvida.
+O aplicativo usa a API REST para login, cadastro, catálogo, perfil, interesses, inscrições, avaliações e painel institucional.
 
 ## Requisitos
 
-- Node.js 20 ou superior
+- Node.js 20 ou superior para a API. Para o Expo SDK 58, use Node.js 22.13+ na linha 22, 24.3+ na linha 24 ou 26+.
 - Uma instância PostgreSQL 14 ou superior; o [Supabase](https://supabase.com/) é compatível
 
 ## Executar a API
@@ -39,9 +39,14 @@ A API inicia em `http://localhost:3000`. Consulte o [guia da API](API/README.md)
 
 ```bash
 cd sancaflow
+cp .env.example .env.local
 npm ci
 npx expo start
 ```
+
+Defina `EXPO_PUBLIC_API_URL` em `sancaflow/.env.local`. Use `http://localhost:3000` na web local, `http://10.0.2.2:3000` no emulador Android ou o IP de rede da máquina que hospeda a API em um aparelho físico. Para a web, inclua a origem do app em `API/.env` na variável `CORS_ORIGIN`. Em produção, configure a URL HTTPS durante a compilação do frontend.
+
+O token de sessão é guardado no SecureStore no celular e no armazenamento local na web. A sessão pode ser retomada até expirar ou até o usuário sair. O prazo padrão para novas sessões é de 30 dias. O cadastro institucional segue a configuração `ALLOW_INSTITUTION_SIGNUP` da API. Para recuperação de senha, configure SMTP no backend e `PASSWORD_RESET_URL` com a URL web da tela `/forgot-password`.
 
 Para abrir a versão web:
 

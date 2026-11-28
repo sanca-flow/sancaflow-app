@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const avatarUrl = require('./avatarValidator').avatarUrl;
 
 const profile = z.object({
   body: z.object({
@@ -13,7 +14,7 @@ const profile = z.object({
     phone: z.string().trim().max(30).nullable().optional(),
     address: z.string().trim().max(255).nullable().optional(),
     responsibleName: z.string().trim().max(120).nullable().optional(),
-    avatarUrl: z.string().url().max(2048).nullable().optional(),
+    avatarUrl: avatarUrl.nullable().optional(),
     locationLabel: z.string().trim().max(120).optional(),
     notificationsEnabled: z.boolean().optional(),
   }).strict().refine((body) => Object.keys(body).length > 0),

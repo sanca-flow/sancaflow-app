@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const avatarUrl = require('./avatarValidator').avatarUrl;
 
 const email = z
   .string()
@@ -18,6 +19,7 @@ const register = z.object({
     document: z.string().trim().max(30).optional(),
     address: z.string().trim().max(255).optional(),
     responsibleName: z.string().trim().max(120).optional(),
+    avatarUrl: avatarUrl.optional(),
   }).strict(),
   params: z.object({}),
   query: z.object({}),
