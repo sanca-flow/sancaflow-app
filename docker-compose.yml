@@ -1,0 +1,9 @@
+services:
+  sancaflow:
+    build:
+      context: ./sancaflow
+      dockerfile: ../docker/app/Dockerfile
+    container_name: sancaflow-app
+    restart: unless-stopped
+    ports:
+      - "8081:8081"

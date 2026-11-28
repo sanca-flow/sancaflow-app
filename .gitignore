@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Logs and local tooling
+*.log
+.DS_Store
+.expo/
+.metro-health-check*
