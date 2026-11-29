@@ -1,23 +1,88 @@
-import React from 'react';
-import {View,Pressable,ScrollView,StyleSheet} from 'react-native';
-import {Txt,CategoryIcon} from './ui';
+import React, {useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
+import type {LayerGroup,Map as LeafletMap} from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import {hasCoordinates,placeKey,type Coordinates} from '../data/coordinates';
+import type {Activity} from '../data/mock';
+import {CategoryIcon} from './ui';
 import type {MapProps} from './NativeMap';
-export default function NativeMap({items,selectedId,onSelect,preview=false}:MapProps){
- if(!preview)return <View style={styles.map}><ScrollView style={styles.results} contentContainerStyle={{gap:8}}>
-  {items.map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityLabel={'Selecionar '+item.title} accessibilityState={{selected:item.id===selectedId}} onPress={()=>onSelect?.(item.id)} style={[styles.result,item.id===selectedId&&styles.selected]}>
-    <CategoryIcon id={item.category} size={32}/><View style={{flex:1}}><Txt>{item.title}</Txt><Txt>{item.address}</Txt></View>
-  </Pressable>)}
- </ScrollView></View>;
- return <View style={styles.map}><View style={[styles.road,{left:'27%'}]}/><View style={[styles.road,{left:'68%',transform:[{rotate:'-12deg'}]}]}/><View style={styles.cross}/><View style={[styles.cross,{top:'65%',transform:[{rotate:'9deg'}]}]}/><View style={styles.park}/><Txt style={styles.city}>SÃO CAETANO DO SUL</Txt><View style={styles.notice}><Txt style={{fontSize:10,color:'#58645C',textAlign:'center'}}>Prévia ilustrativa • mapa nativo disponível no Expo Go</Txt></View></View>;
+
+const center:[number,number]=[-23.623,-46.571];
+type MarkerHost={item:Activity;button:HTMLButtonElement};
+
+export default function NativeMap({items,selectedId,onSelect,preview=false,location}:MapProps){
+ const container=useRef<HTMLDivElement>(null);
+ const [map,setMap]=useState<{instance:LeafletMap;leaflet:typeof import('leaflet')}>();
+ const [hosts,setHosts]=useState<MarkerHost[]>([]);
+ const [failed,setFailed]=useState(false);
+ useEffect(()=>{
+  const node=container.current;
+  if(!node)return;
+  let cancelled=false;
+  let instance:LeafletMap|undefined;
+  let resize:ResizeObserver|undefined;
+  void import('leaflet').then(leaflet=>{
+   if(cancelled)return;
+   const current=leaflet.map(node,{zoomControl:false,dragging:!preview,scrollWheelZoom:!preview,
+    doubleClickZoom:!preview,boxZoom:!preview,touchZoom:!preview,keyboard:!preview}).setView(center,14);
+   instance=current;
+   leaflet.tileLayer('https://basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png',{
+    maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+   }).on('tileload',()=>setFailed(false)).on('tileerror',()=>setFailed(true)).addTo(current);
+   if(!preview)leaflet.control.zoom({position:'bottomright'}).addTo(current);
+   resize=new ResizeObserver(()=>current.invalidateSize({pan:false}));
+   resize.observe(node);
+   setMap({instance:current,leaflet});
+  }).catch(()=>{if(!cancelled)setFailed(true);});
+  return ()=>{cancelled=true;resize?.disconnect();instance?.remove();};
+ },[preview]);
+
+ useEffect(()=>{
+  if(!map)return;
+  const {instance,leaflet}=map;
+  const coordinates=location?.coordinates;
+  if(!coordinates)return;
+  const position:[number,number]=[coordinates.latitude,coordinates.longitude];
+  instance.panTo(position);
+  const pin=leaflet.circleMarker(position,{radius:7,color:'white',weight:2,fillColor:'#425FF7',fillOpacity:1}).addTo(instance);
+  return ()=>{pin.remove();};
+ },[map,location]);
+
+ useEffect(()=>{
+  if(!map)return;
+  const {instance,leaflet}=map;
+  const places=new Map<string,Activity & Coordinates>();
+  for(const item of items){
+   if(!hasCoordinates(item))continue;
+   const key=placeKey(item);
+   if(!places.has(key)||item.id===selectedId)places.set(key,item);
+  }
+  const layer:LayerGroup=leaflet.layerGroup().addTo(instance);
+  const nextHosts:MarkerHost[]=[];
+  for(const item of places.values()){
+   const button=document.createElement('button');
+   button.type='button';
+   button.setAttribute('aria-label','Selecionar '+item.title);
+   button.setAttribute('aria-pressed',String(item.id===selectedId));
+   Object.assign(button.style,{width:'40px',height:'40px',padding:'4px',border:'none',borderRadius:'50%',
+    background:item.id===selectedId?'#425FF7':'white',cursor:'pointer',boxShadow:'0 1px 5px #0004'});
+   leaflet.DomEvent.disableClickPropagation(button);
+   button.onclick=()=>onSelect?.(item.id);
+   leaflet.marker([item.latitude,item.longitude],{keyboard:false,icon:leaflet.divIcon({
+    html:button,className:'',iconSize:[40,40],iconAnchor:[20,20],
+   })}).addTo(layer);
+   nextHosts.push({item,button});
+  }
+  setHosts(nextHosts);
+  return ()=>{layer.remove();};
+ },[map,items,selectedId,onSelect]);
+
+ return <div style={{position:'absolute',inset:0,zIndex:0,isolation:'isolate',background:'#e8ede7'}}>
+  <div ref={container} role="region" aria-label="Mapa de atividades em São Caetano do Sul"
+   style={{position:'absolute',inset:0}}/>
+  {failed&&<div role="status" style={{position:'absolute',zIndex:1000,bottom:32,left:8,background:'white',padding:6}}>
+   Não foi possível carregar o fundo do mapa.
+  </div>}
+  {hosts.map(({item,button})=>createPortal(<CategoryIcon id={item.category} size={32}/>,button,item.id))}
+ </div>;
 }
-const styles=StyleSheet.create({
- map:{...StyleSheet.absoluteFill,backgroundColor:'#E8EDE7',overflow:'hidden'},
- road:{position:'absolute',width:20,height:'120%',backgroundColor:'#FFF',transform:[{rotate:'18deg'}],top:'-10%',borderWidth:1,borderColor:'#D6DDD3'},
- cross:{position:'absolute',height:18,width:'120%',backgroundColor:'white',left:'-10%',top:'30%',transform:[{rotate:'-9deg'}],borderWidth:1,borderColor:'#D6DDD3'},
- park:{position:'absolute',width:'35%',height:'20%',borderRadius:40,backgroundColor:'#BDDAB8',bottom:'21%',right:'10%'},
- city:{position:'absolute',top:'45%',left:'18%',fontSize:14,letterSpacing:1,color:'#65756A'},
- results:{position:'absolute',top:94,bottom:235,left:10,right:10},
- result:{flexDirection:'row',alignItems:'center',gap:8,padding:8,borderRadius:16,backgroundColor:'white'},
- selected:{backgroundColor:'#EEF0FF'},
- notice:{position:'absolute',bottom:8,left:12,right:12,backgroundColor:'#FFFFFFE8',padding:5,borderRadius:8},
-});

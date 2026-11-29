@@ -1,5 +1,7 @@
 import React, {useEffect,useRef,useState} from 'react';
 import {Platform,StyleSheet,View} from 'react-native';
+import Constants from 'expo-constants';
+import {Txt} from './ui';
 import MapView,{Marker,PROVIDER_GOOGLE} from 'react-native-maps';
 import {CategoryIcon} from './ui';
 import {hasCoordinates,placeKey,type Coordinates} from '../data/coordinates';
@@ -19,7 +21,17 @@ export type MapProps={
  location?:{coordinates:Coordinates};
 };
 
-export default function NativeMap({items,selectedId,onSelect,preview=false,location}:MapProps){
+export default function NativeMap(props:MapProps){
+ const hasAndroidKey=Constants.expoConfig?.extra?.androidGoogleMapsEnabled===true;
+ if(Platform.OS==='android'&&!hasAndroidKey&&Constants.executionEnvironment!=='storeClient'){
+  return <View style={[StyleSheet.absoluteFill,{backgroundColor:'#E8EDE7',alignItems:'center',justifyContent:'center'}]}>
+   {!props.preview&&<Txt>O mapa está indisponível nesta versão.</Txt>}
+  </View>;
+ }
+ return <GoogleOrAppleMap {...props}/>;
+}
+
+function GoogleOrAppleMap({items,selectedId,onSelect,preview=false,location}:MapProps){
  const map=useRef<MapView>(null);
  const [ready,setReady]=useState(false);
  useEffect(()=>{

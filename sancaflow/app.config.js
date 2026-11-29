@@ -3,6 +3,7 @@ module.exports = ({ config }) => {
 
   return {
     ...config,
+    extra: { ...config.extra, androidGoogleMapsEnabled: Boolean(androidGoogleMapsApiKey) },
     android: {
       ...config.android,
       package: process.env.SANCAFLOW_ANDROID_PACKAGE?.trim() || config.android?.package,
