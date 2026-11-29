@@ -28,6 +28,7 @@ const envSchema = z.object({
     .default('false')
     .transform((value) => value === 'true'),
   API_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(10000).default(300),
+  PASSWORD_RESET_REQUIRED: z.enum(['true', 'false']).default('true'),
   SMTP_HOST: z.string().trim().optional().transform((value) => value || undefined),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
   SMTP_SECURE: z
@@ -61,7 +62,7 @@ const envSchema = z.object({
       message: 'SMTP_USER e SMTP_PASSWORD devem ser configurados juntos.',
     });
   }
-  if (config.NODE_ENV === 'production' && !config.SMTP_HOST) {
+  if (config.NODE_ENV === 'production' && config.PASSWORD_RESET_REQUIRED === 'true' && !config.SMTP_HOST) {
     context.addIssue({
       code: 'custom',
       path: ['SMTP_HOST'],

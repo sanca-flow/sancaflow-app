@@ -1,0 +1,28 @@
+[build]
+  base = "."
+  command = "npm ci --prefix API && cd sancaflow && npm ci && npx expo export --platform web"
+  publish = "sancaflow/dist"
+  functions = "API/netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "24"
+  EXPO_PUBLIC_API_URL = "https://sancaflow.netlify.app"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/health"
+  to = "/.netlify/functions/api/health"
+  status = 200
+
+[[redirects]]
+  from = "/health/ready"
+  to = "/.netlify/functions/api/health/ready"
+  status = 200
