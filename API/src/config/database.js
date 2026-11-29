@@ -3,8 +3,23 @@ const path = require('node:path');
 const { Pool } = require('pg');
 const env = require('./env');
 
+function databaseConnectionString() {
+  if (process.platform === 'win32') return env.DATABASE_URL;
+
+  const url = new URL(env.DATABASE_URL);
+  const certificate = url.searchParams.get('sslrootcert');
+  const isSupabase = /\.(?:supabase\.co|pooler\.supabase\.com)$/i.test(url.hostname);
+  if (isSupabase && certificate && path.win32.isAbsolute(certificate) &&
+      path.win32.basename(certificate) === 'supabase-ca.crt') {
+    url.searchParams.set('sslrootcert', path.join(__dirname, '../../database/supabase-ca.crt'));
+    return url.toString();
+  }
+
+  return env.DATABASE_URL;
+}
+
 const pool = new Pool({
-  connectionString: env.DATABASE_URL,
+  connectionString: databaseConnectionString(),
   ssl: env.DATABASE_SSL ? { rejectUnauthorized: true } : false,
   max: 10,
   idleTimeoutMillis: 30_000,
