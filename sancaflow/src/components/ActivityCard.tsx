@@ -8,12 +8,13 @@ import {FigmaImage} from './FigmaImage';
 import {type Activity,formatDate} from '../data/mock';
 import {colors as c,fonts as f} from '../theme';
 const metaAssets={'calendar-outline':require('../../assets/figma/icons/meta-calendar.png'),'time-outline':require('../../assets/figma/icons/meta-clock.png'),'location-outline':require('../../assets/figma/icons/meta-location.png')};
-function Glass({children,style}:{children:React.ReactNode;style:ViewStyle}) {
+function Glass({children,style,radius}:{children:React.ReactNode;style:ViewStyle;radius:number}) {
+ const clippedBlur:ViewStyle={borderRadius:radius,overflow:'hidden'};
  return (
-  <View style={[{overflow:'hidden'},style]}>
+  <View style={[style,{overflow:'hidden',borderRadius:radius}]}>
    {Platform.OS==='web'
-    ? <View style={[StyleSheet.absoluteFill,{backdropFilter:'blur(7.5px)'} as ViewStyle]}/>
-    : <BlurView intensity={37.5} tint="light" style={StyleSheet.absoluteFill}/>}
+    ? <View style={[StyleSheet.absoluteFill,clippedBlur,{backdropFilter:'blur(7.5px)'} as ViewStyle]}/>
+    : <BlurView intensity={37.5} tint="light" style={[StyleSheet.absoluteFill,clippedBlur]}/>}
    {children}
   </View>
  );
@@ -35,11 +36,11 @@ export function ActivityCard({item,compact=false}:{item:Activity;compact?:boolea
  const action=item.type==='Atividades'?'Inscrever-se':'Ver detalhes';
  return <View style={[styles.card,{minHeight:Math.max(390,Math.min(width,440)*1.30)}]}><FigmaImage source={item.image} style={StyleSheet.absoluteFill} label={item.title}/>
  <LinearGradient colors={['rgba(0,0,0,0)','rgba(0,0,0,.12)','rgba(0,0,0,.12)']} locations={[0,.6875,1]} style={styles.gradient}>
- {!park&&!institution&&<Glass style={{flexDirection:'row',alignItems:'center',gap:8,padding:8,borderRadius:100,backgroundColor:'#FFFFFF14'}}>
+ {!park&&!institution&&<Glass radius={100} style={{flexDirection:'row',alignItems:'center',gap:8,padding:8,backgroundColor:'#FFFFFF14'}}>
  <InstitutionBadge item={item} size={40}/>
  <View style={{flex:1,minWidth:0,gap:4}}><Txt style={{color:'white',fontFamily:f.semibold,fontSize:14,lineHeight:17,letterSpacing:-.42}} numberOfLines={2}>{item.institution}</Txt><Txt style={{color:'#F8F8F8',fontFamily:f.semibold,fontSize:12,lineHeight:13.464,letterSpacing:-.36}}>{postedDate}</Txt></View>
  <Pressable accessibilityRole="button" accessibilityLabel={'Detalhes de '+item.title} onPress={()=>go('/activity?id='+item.id)}><Image source={require('../../assets/figma/icons/dots.png')} style={{width:40,height:40}}/></Pressable></Glass>}
- <Glass style={{marginTop:'auto',gap:12,padding:8,borderRadius:26,backgroundColor:'#FFFFFF1A'}}>
+ <Glass radius={26} style={{marginTop:'auto',gap:12,padding:8,backgroundColor:'#FFFFFF1A'}}>
  <View style={{gap:10}}><View style={{height:44,flexDirection:'row',alignItems:'center',gap:10}}>{institution?<InstitutionBadge item={item} size={42}/>:<CategoryIcon id={item.category} size={42}/>}</View>
  <View style={{gap:8}}><Pressable accessibilityRole="button" accessibilityLabel={'Ver '+item.title} onPress={()=>go('/activity?id='+item.id)}><Txt style={{fontFamily:f.bold,fontSize:20,lineHeight:24,letterSpacing:-.4,color:'white'}} numberOfLines={3}>{item.title}</Txt></Pressable><ActivityMeta item={item} light/></View></View>
  <View style={styles.cardActions}>

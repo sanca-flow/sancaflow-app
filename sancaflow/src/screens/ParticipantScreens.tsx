@@ -3,7 +3,7 @@ import {Platform,View,Pressable,ScrollView,StyleSheet,Keyboard,TextInput,Modal} 
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useFocusEffect} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {Frame,Txt,Button,Avatar,Navbar,Header,Field,CategoryIcon,EmptyState,ProfileBanner,IconButton,go,s} from '../components/ui';
+import {Frame,Txt,Button,Avatar,Navbar,Header,Field,CategoryIcon,EmptyState,ProfileBanner,ProfileShortcuts,IconButton,go,s} from '../components/ui';
 import {CalendarPager} from '../components/CalendarPager';
 import {ActivityCard} from '../components/ActivityCard';
 import {FigmaImage} from '../components/FigmaImage';
@@ -22,7 +22,7 @@ const homeTabs=[
 type HomeType=(typeof homeTabs)[number]['type'];
 const homeOrder=[['relevance','Relevância'],['newest','Mais recente'],['oldest','Mais antiga']] as const;
 type HomeFilters={order:(typeof homeOrder)[number][0];limit:string;modalities:string[]};
-const defaultHomeFilters:HomeFilters={order:'relevance',limit:'',modalities:[]};
+const defaultHomeFilters:HomeFilters={order:'newest',limit:'',modalities:[]};
 const filterNumber=(text:string)=>Number(text.trim().replace(',','.'));
 
 export function HomeScreen(){
@@ -51,11 +51,11 @@ export function HomeScreen(){
   if(tab==='Atividades')return item.maximumAge!=null&&item.maximumAge<=limit;
   return !!(permission.granted&&location&&hasCoordinates(item)&&distanceKm(location.coordinates,item)<=limit);
  });
- if(tab){
+ {
   const preferred=(item:Activity)=>Number(app.interests.includes(item.category));
   const created=(item:Activity)=>Date.parse(item.createdAt)||0;
   feed.sort((first,second)=>{
-   if(filters.order==='newest')return created(second)-created(first);
+   if(!tab||filters.order==='newest')return created(second)-created(first);
    if(filters.order==='oldest')return created(first)-created(second);
    return preferred(second)-preferred(first)||second.participants-first.participants;
   });
@@ -146,7 +146,7 @@ export function ActivityRow({item,status,onPress,subtitle=item.schedule}:{item:A
 }
 export function ProfileScreen({institution=false}:{institution?:boolean}){
  const app=useApp();const items=app.items.filter(a=>app.enrollmentIds.includes(a.id));
- return <Frame contentStyle={{paddingHorizontal:8}} footer={<Navbar active="profile" institution={institution}/>}><Header title="Meu Perfil" showBack={false}/><CatalogStatus/><ProfileBanner name={app.name} avatarUrl={app.user?.avatarUrl} institution={institution} onEdit={()=>go('/edit-profile')} onSettings={()=>go('/settings')}/>{institution?<View style={{marginTop:32}}><SettingsRows institution/></View>:<><View style={[s.row,{justifyContent:'space-between',marginTop:42,marginBottom:16}]}><Txt heading style={{fontSize:24}}>Minhas Atividades</Txt></View>{items.length?items.map(item=><ActivityRow key={item.id} item={item} status="Ativa"/>):<EmptyState title="Seu próximo movimento está por vir" description="Quando você se inscrever em uma atividade, ela aparecerá aqui." icon="basketball-outline" action="Descobrir atividades" onAction={()=>go('/explore')}/>}</>}</Frame>;
+ return <Frame contentStyle={{paddingHorizontal:8}} footer={<Navbar active="profile" institution={institution}/>}><Header title="Meu Perfil" showBack={false}/><CatalogStatus/><ProfileBanner name={app.name} avatarUrl={app.user?.avatarUrl} institution={institution} onEdit={()=>go('/edit-profile')} onSettings={()=>go('/settings')}/>{!institution&&<ProfileShortcuts/>}{institution?<View style={{marginTop:32}}><SettingsRows institution/></View>:<><View style={[s.row,{justifyContent:'space-between',marginTop:42,marginBottom:16}]}><Txt heading style={{fontSize:24}}>Minhas Atividades</Txt></View>{items.length?items.map(item=><ActivityRow key={item.id} item={item} status="Ativa"/>):<EmptyState title="Seu próximo movimento está por vir" description="Quando você se inscrever em uma atividade, ela aparecerá aqui." icon="basketball-outline" action="Descobrir atividades" onAction={()=>go('/explore')}/>}</>}</Frame>;
 }
 export function SettingsRows({institution=false}:{institution?:boolean}){
  return <>{(institution?['Configurações','Permissões','Sobre','Ajuda']:['Permissões','Sobre','Ajuda']).map(label=><Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={()=>go(label==='Configurações'?'/settings':label==='Permissões'?'/permissions':'/info?topic='+encodeURIComponent(label))} style={styles.menu}><Txt style={{fontSize:17}}>{label}</Txt><Ionicons name="arrow-forward" size={20} color="#555"/></Pressable>)}</>;

@@ -63,7 +63,24 @@ export function ProfileBanner({name,avatarUrl,institution=false,onEdit,onSetting
   <IconButton icon="settings-outline" label="Configurações" color="white" onPress={onSettings}/>
  </LinearGradient>;
 }
+export function ProfileShortcuts() {
+ const shortcuts=[
+  {title:'Configurações',path:'/settings'},
+  {title:'Notificações',path:'/permissions'},
+  {title:'Sobre',path:'/info?topic=Sobre'},
+  {title:'Ajuda',path:'/info?topic=Ajuda'},
+ ];
+ return <View style={{marginTop:24,paddingHorizontal:12}}>
+  {shortcuts.map(({title,path})=><Pressable key={title} accessibilityRole="button" onPress={()=>go(path)} style={[s.row,s.profileLink]}>
+   <Txt style={{fontSize:20}}>{title}</Txt>
+   <View style={s.profileArrow}><Ionicons name="arrow-forward" size={20} color={c.ink}/></View>
+  </Pressable>)}
+ </View>;
+}
+
 export const s=StyleSheet.create({
+ profileLink:{justifyContent:'space-between',minHeight:64},
+ profileArrow:{width:32,height:32,alignItems:'center',justifyContent:'center',borderRadius:8,backgroundColor:'#DDD'},
  outer:{flex:1,backgroundColor:'#ECEFF3',alignItems:'center'},
  frame:{flex:1,width:'100%',maxWidth:Platform.OS==='web'?440:undefined,backgroundColor:'white'},
  content:{flexGrow:1,paddingHorizontal:16,paddingTop:10,paddingBottom:110},

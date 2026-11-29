@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {View,Pressable,StyleSheet} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {Frame,Txt,Header,Button,Avatar,Navbar,ProfileBanner,go,s} from '../components/ui';
+import {Frame,Txt,Header,Button,Avatar,Navbar,ProfileBanner,ProfileShortcuts,go,s} from '../components/ui';
 import {ActivityRow} from './ParticipantScreens';
 import {useApp} from '../context/AppContext';
 import {categoryFor} from '../data/mock';
@@ -18,26 +18,13 @@ export function InstitutionHomeScreen(){
 }
 export function InstitutionProfileScreen(){
  const {user,name}=useApp();
- const shortcuts=[
-  {title:'Configurações',path:'/settings'},
-  {title:'Notificações',path:'/permissions'},
-  {title:'Sobre',path:'/info?topic=Sobre'},
-  {title:'Ajuda',path:'/info?topic=Ajuda'},
- ];
  return <Frame contentStyle={{paddingHorizontal:8}} footer={<Navbar active="profile" institution/>}>
   <Header title="Meu Perfil" showBack={false}/>
   <ProfileBanner name={name} avatarUrl={user?.avatarUrl} institution onEdit={()=>go('/edit-profile')} onSettings={()=>go('/settings')}/>
-  <View style={{marginTop:24,paddingHorizontal:12}}>
-   {shortcuts.map(({title,path})=><Pressable key={title} accessibilityRole="button" onPress={()=>go(path)} style={[s.row,styles.profileLink]}>
-    <Txt style={{fontSize:20}}>{title}</Txt>
-    <View style={styles.profileArrow}><Ionicons name="arrow-forward" size={20} color={c.ink}/></View>
-   </Pressable>)}
-  </View>
+  <ProfileShortcuts/>
  </Frame>;
 }
 const styles=StyleSheet.create({
- profileLink:{justifyContent:'space-between',minHeight:64},
- profileArrow:{width:32,height:32,alignItems:'center',justifyContent:'center',borderRadius:8,backgroundColor:'#DDD'},
  greeting:{backgroundColor:c.surface,borderRadius:40,padding:10,flexDirection:'row',alignItems:'center',gap:10,marginTop:0,marginBottom:10,minHeight:57},
  emptyChart:{minHeight:250,alignItems:'center',justifyContent:'center',paddingHorizontal:14,gap:10},
  chart:{borderWidth:1,borderColor:c.border,borderRadius:16,padding:14},
