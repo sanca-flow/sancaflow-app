@@ -6,7 +6,7 @@
 
 [build.environment]
   NODE_VERSION = "24"
-  EXPO_PUBLIC_API_URL = "https://sancaflow.netlify.app"
+  EXPO_PUBLIC_API_URL = "https://driven-aquamarine-spider-18.hostingersite.com"
 
 [functions]
   node_bundler = "esbuild"
