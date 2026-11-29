@@ -154,20 +154,29 @@ function useAppState() {
     void refresh();
   }
 
-  async function publish(activity: NewActivity) {
+  async function publish(activity: NewActivity, id?: string) {
     const currentToken = token.current;
-    const item = await authenticated((key) => api.publish(key, activity));
+    const item = await authenticated((key) => id ? api.editInstitutionActivity(key, id, activity) : api.publish(key, activity));
     if (currentToken !== token.current) return;
     setItems((current) => [item, ...current.filter(({ id }) => id !== item.id)]);
     void refresh();
   }
 
+  async function removeInstitutionActivity(id: string) {
+    const currentToken = token.current;
+    await authenticated((key) => api.removeInstitutionActivity(key, id));
+    if (currentToken !== token.current) return;
+    setItems((current) => current.filter((item) => item.id !== id));
+    void refresh();
+  }
+
   return {
+    removeInstitutionActivity,
     unauthenticatedRoute, restoring, restoreError, sessionToken:session?.token,
     retryRestore:()=>{setRestoreError('');setRestoring(true);setRestoreAttempt(attempt=>attempt+1);},
     user: session?.user, name: session?.user.name ?? '', role: session?.user.role,
     items, categories, enrollmentIds, interests, dashboard, loading, loadError, accountLoading, accountError, refresh, refreshCatalog,
-    login: async (email: string, password: string) => startSession(await api.login(email, password)),
+    login: async (email: string, password: string, institution = false) => startSession(await api.login(email, password, institution)),
     register: async (body: Registration) => startSession(await api.register(body)),
     signOut, updateProfile, saveInterests, updateEnrollment, publish,
     saveReview: async (id: string, rating: number) => {

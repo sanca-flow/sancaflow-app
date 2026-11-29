@@ -2,20 +2,20 @@ const { pool } = require('../config/database');
 const { listActivities } = require('./activityActions');
 
 async function getDashboard(ownerId) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
   const activityStats = await pool.query(
     `SELECT
        COUNT(*)::int AS "activityCount",
-       COUNT(*) FILTER (WHERE date >= CURRENT_DATE)::int AS "upcomingActivityCount"
-     FROM activities
-     WHERE owner_id = $1 AND type = 'Atividades'`,
-    [ownerId],
+       COUNT(*) FILTER (WHERE data_atividade::date >= $2::date)::int AS "upcomingActivityCount"
+     FROM atividades
+     WHERE instituicao_id = $1`,
+    [ownerId, today],
   );
   const participationStats = await pool.query(
     `SELECT COUNT(*)::int AS "activeEnrollmentCount"
-     FROM enrollments e
-     JOIN activities a ON a.id = e.activity_id
-     WHERE a.owner_id = $1 AND e.status = 'active'`,
+     FROM participantes_atividade p
+     JOIN atividades a ON a.id = p.atividade_id
+     WHERE a.instituicao_id = $1`,
     [ownerId],
   );
   const reviewStats = await pool.query(
@@ -39,7 +39,7 @@ async function getDashboard(ownerId) {
      ORDER BY a.category`,
     [ownerId],
   );
-  const upcoming = await listActivities({ ownerId, dateFrom: today, page: 1, limit: 5 });
+  const upcoming = await listActivities({ ownerId, type: 'Atividades', dateFrom: today, page: 1, limit: 5 });
 
   return {
     metrics: {

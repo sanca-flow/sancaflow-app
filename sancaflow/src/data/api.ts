@@ -27,8 +27,9 @@ export type ProfileChanges = Partial<Pick<User, 'name' | 'email' | 'phone' | 'ad
 export type NewActivity = Pick<Activity, 'title' | 'category' | 'date' | 'time' | 'address' | 'description'> & {
   latitude?: number;
   longitude?: number;
-  capacity?: number;
-  maximumAge?: number;
+  capacity?: number | null;
+  minimumAge?: number | null;
+  maximumAge?: number | null;
   imageUrl?: string;
 };
 type ApiActivity = Omit<Activity, 'image' | 'schedule' | 'institutionLogo'> & { imageUrl: string | null; schedule: string | null };
@@ -74,6 +75,7 @@ async function request<T>(
     });
     const payload = await result.json().catch(() => null);
     if (!result.ok) throw new ApiError(payload?.error?.message || 'A solicitação falhou.', result.status);
+    if (result.status === 204) return undefined as T;
     if (!payload || typeof payload !== 'object' || !('data' in payload)) throw new ApiError('A API retornou uma resposta inesperada.');
     return payload as T;
   } catch (error) {
@@ -105,7 +107,8 @@ function mapActivity({ imageUrl, ...item }: ApiActivity): Activity {
 }
 
 export const api = {
-  login: (email: string, password: string) => data<Session>('/auth/login', { method: 'POST', body: { email, password } }),
+  login: (email: string, password: string, institution = false) =>
+    data<Session>(institution ? '/auth/institution/login' : '/auth/login', { method: 'POST', body: { email, password } }),
   register: (body: Registration) => data<Session>('/auth/register', { method: 'POST', body }),
   forgotPassword: (email: string) => data<{ message: string }>('/auth/forgot-password', { method: 'POST', body: { email } }),
   resetPassword: (token: string, password: string) => data<{ message: string }>('/auth/reset-password', { method: 'POST', body: { token, password } }),
@@ -126,7 +129,23 @@ export const api = {
     return [...items.values()];
   },
   activity: async (id: string) => mapActivity(await data<ApiActivity>('/activities/' + encodeURIComponent(id))),
-  publish: async (token: string, body: NewActivity) => mapActivity(await data<ApiActivity>('/activities', { method: 'POST', token, body })),
+  async institutionActivities(token: string, date: string) {
+    const query = new URLSearchParams({ dateFrom: date, dateTo: date, limit: '100' });
+    const items: Activity[] = [];
+    for (let page = 1; ; page += 1) {
+      query.set('page', String(page));
+      const result = await request<{ data: ApiActivity[]; pagination: { pages: number } }>(
+        '/institution/activities?' + query.toString(), { token },
+      );
+      items.push(...result.data.map(mapActivity));
+      if (page >= result.pagination.pages) return items;
+    }
+  },
+  publish: async (token: string, body: NewActivity) => mapActivity(await data<ApiActivity>('/institution/activities', { method: 'POST', token, body })),
+  editInstitutionActivity: async (token: string, id: string, body: NewActivity) =>
+    mapActivity(await data<ApiActivity>('/institution/activities/' + encodeURIComponent(id), { method: 'PATCH', token, body })),
+  removeInstitutionActivity: (token: string, id: string) =>
+    request<void>('/institution/activities/' + encodeURIComponent(id), { method: 'DELETE', token }),
   enrollments: (token: string) => data<{ activityId: string }[]>('/me/enrollments', { token }),
   enrollment: (token: string, id: string, enrolled: boolean) => data(
     '/' + encodeURIComponent(id) + '/enrollments' + (enrolled ? '' : '/me'),

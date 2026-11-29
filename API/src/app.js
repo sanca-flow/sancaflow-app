@@ -29,7 +29,7 @@ app.use(cors({
 }));
 const regularJson = express.json({ limit: '100kb', strict: true });
 app.use((req, res, next) => {
-  const upload = /^(POST \/api\/v1\/(auth\/register|activities)|PATCH \/api\/v1\/(users\/me|activities\/[^/]+))\/?$/i.test(req.method + ' ' + req.path);
+  const upload = /^(POST \/api\/v1\/(auth\/register|(?:institution\/)?activities)|PATCH \/api\/v1\/(users\/me|(?:institution\/)?activities\/[^/]+))\/?$/i.test(req.method + ' ' + req.path);
   return upload ? next() : regularJson(req, res, next);
 });
 app.use(

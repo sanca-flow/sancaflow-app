@@ -1,1 +1,1 @@
-export { NewActivityScreen as default } from '../../screens/InstitutionScreens';
+export { NewActivityScreen as default } from '../../screens/InstitutionActivityScreens';

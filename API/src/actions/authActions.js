@@ -70,14 +70,15 @@ async function register(data) {
   return { user, token: issueToken(user) };
 }
 
-async function login({ email, password }) {
+async function login({ email, password }, requiredRole) {
   const result = await pool.query(
     'SELECT * FROM users WHERE email = $1',
     [email],
   );
   const userRow = result.rows[0];
 
-  if (!userRow || !(await bcrypt.compare(password, userRow.password_hash))) {
+  if (!userRow || !(await bcrypt.compare(password, userRow.password_hash)) ||
+      (requiredRole && userRow.role !== requiredRole)) {
     throw new HttpError(401, 'Email ou senha incorretos.', 'INVALID_CREDENTIALS');
   }
 

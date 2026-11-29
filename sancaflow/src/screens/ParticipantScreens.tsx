@@ -141,8 +141,8 @@ export function CalendarScreen({institution=false}:{institution?:boolean}){
     icon="calendar-outline" action={institution?'Criar atividade':'Explorar atividades'} onAction={()=>go(institution?'/institution/new-activity':'/explore')}/>}
  </Frame>;
 }
-export function ActivityRow({item,status,onPress}:{item:Activity;status?:string;onPress?:()=>void}){
- return <Pressable accessibilityRole="button" accessibilityLabel={'Ver '+item.title} onPress={onPress??(()=>go('/activity?id='+item.id))} style={styles.activityRow}><CategoryIcon id={item.category}/><View style={{flex:1,minWidth:0}}><Txt numberOfLines={2} style={{fontFamily:f.medium,fontSize:15,letterSpacing:-.3}}>{item.title}</Txt><Txt style={{color:c.muted,fontSize:12,lineHeight:17,marginTop:4}}>{item.schedule}</Txt></View>{status&&<View style={{backgroundColor:status==='Ativa'?c.success:c.surface,paddingHorizontal:10,paddingVertical:4,borderRadius:16}}><Txt style={{fontSize:10,color:status==='Ativa'?'#075C43':'#586069'}}>{status}</Txt></View>}</Pressable>;
+export function ActivityRow({item,status,onPress,subtitle=item.schedule}:{item:Activity;status?:string;onPress?:()=>void;subtitle?:string}){
+ return <Pressable accessibilityRole="button" accessibilityLabel={'Ver '+item.title} onPress={onPress??(()=>go('/activity?id='+item.id))} style={styles.activityRow}><CategoryIcon id={item.category}/><View style={{flex:1,minWidth:0}}><Txt numberOfLines={2} style={{fontFamily:f.medium,fontSize:15,letterSpacing:-.3}}>{item.title}</Txt><Txt style={{color:c.muted,fontSize:12,lineHeight:17,marginTop:4}}>{subtitle}</Txt></View>{status&&<View style={{backgroundColor:status==='Ativa'?c.success:c.surface,paddingHorizontal:10,paddingVertical:4,borderRadius:16}}><Txt style={{fontSize:10,color:status==='Ativa'?'#075C43':'#586069'}}>{status}</Txt></View>}</Pressable>;
 }
 export function ProfileScreen({institution=false}:{institution?:boolean}){
  const app=useApp();const items=app.items.filter(a=>app.enrollmentIds.includes(a.id));

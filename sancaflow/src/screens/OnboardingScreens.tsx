@@ -26,7 +26,42 @@ export function ReadyScreen(){
  return <Frame contentStyle={{paddingTop:40,paddingBottom:38}}><Progress step={3}/><View style={{alignItems:'center',paddingVertical:48}}><View style={styles.checkOuter}><View style={styles.check}><Ionicons name="checkmark" size={44} color="white"/></View></View></View><Txt heading style={{fontSize:28,lineHeight:38,textAlign:'center',marginTop:25}}>Tudo pronto, {name.split(' ')[0]}!</Txt><Txt style={{color:c.muted,textAlign:'center',marginTop:18}}>Agora é só encontrar uma atividade que combine com você.</Txt><View style={styles.summary}>{interests.slice(0,3).map(id=><View key={id} style={{alignItems:'center',gap:10}}><CategoryIcon id={id}/><Txt style={{fontSize:12,color:c.muted}}>{categories.find(cat=>cat.id===id)?.name.toLowerCase()}</Txt></View>)}</View><View style={{marginTop:'auto',paddingTop:30,gap:12}}><Txt style={{fontSize:12,color:c.muted,textAlign:'center'}}>Escolher interesses não faz nenhuma inscrição. Você decide de quais atividades quer participar.</Txt>{!granted&&<Button title="Permitir localização" disabled={pending} onPress={()=>submit(async()=>{if(await authorizeLocation())replace('/home');})}/>}<Button title={granted?'Descobrir atividades':'Continuar sem localização'} tone={granted?'orange':'outline'} onPress={()=>replace('/home')}/>{error!==''&&<Txt accessibilityLiveRegion="polite">{error}</Txt>}</View></Frame>;
 }
 export function InstitutionOnboardingScreen(){
- return <Frame contentStyle={{paddingTop:42,paddingBottom:28,gap:16}}><Logo/><Txt style={{fontSize:11,color:c.blue,marginTop:20}}>CONTA INSTITUIÇÃO</Txt><Txt heading style={[s.sectionTitle,{fontSize:28,lineHeight:39}]}>Vamos movimentar São Caetano?</Txt><Txt style={s.muted}>Sua conta foi criada. Prepare sua instituição para receber os primeiros participantes.</Txt><View style={[s.row,{justifyContent:'space-between',marginTop:20}]}><Txt style={{fontFamily:f.semibold}}>Primeiros passos</Txt><Txt style={{fontSize:11,color:c.blue}}>1 de 3 concluído</Txt></View>{[['Conta criada','Seu cadastro já está salvo.'],['Revise o perfil da instituição','Confira a foto, o endereço e o contato.'],['Publique sua primeira atividade','Defina modalidade, local, data e vagas.']].map(([title,desc],i)=><Pressable key={title} accessibilityRole="button" accessibilityLabel={title} onPress={()=>i===1?go('/edit-profile'):i===2?go('/institution/new-activity'):undefined} style={[s.panel,s.row]}><View style={{width:30,height:30,borderRadius:20,backgroundColor:i===0?c.blue:'#EEF0FF',justifyContent:'center',alignItems:'center'}}>{i===0?<Ionicons name="checkmark" color="white" size={20}/>:<Txt style={{color:c.blue}}>{i+1}</Txt>}</View><View style={{flex:1}}><Txt style={{fontFamily:f.medium,fontSize:13}}>{title}</Txt><Txt style={{fontSize:11,color:c.muted}}>{desc}</Txt></View></Pressable>)}<View style={{marginTop:'auto',paddingTop:30,gap:8}}><Button title="Criar primeira atividade" tone="blue" onPress={()=>go('/institution/new-activity')}/><Button title="Ir para o painel" tone="outline" onPress={()=>replace('/institution/home')}/><Txt style={{fontSize:11,textAlign:'center',color:c.muted}}>Você pode revisar os dados em Meu Perfil.</Txt></View></Frame>;
+ const {user,dashboard}=useApp();
+ const profileReady=Boolean(user?.avatarUrl&&user.address);
+ const published=Boolean(dashboard?.metrics.activityCount);
+ const steps=[
+  {title:'Conta criada',description:'Seu cadastro já está salvo.',done:true},
+  {title:'Revise o perfil da instituição',description:'Confira a foto, o endereço e o contato.',done:profileReady,action:()=>go('/edit-profile')},
+  {title:'Publique sua primeira atividade',description:'Defina modalidade, local, data e vagas.',done:published,action:()=>go('/institution/new-activity')},
+ ];
+ return <Frame contentStyle={{paddingHorizontal:18,paddingTop:24,paddingBottom:38,gap:14}}>
+  <Logo style={{width:'82%'}}/>
+  <Txt heading style={[s.sectionTitle,{fontSize:28,lineHeight:39,marginTop:32}]}>Vamos movimentar São Caetano?</Txt>
+  <Txt style={s.muted}>Sua conta foi criada. Prepare sua instituição para receber os primeiros participantes.</Txt>
+  <View style={[s.row,{justifyContent:'space-between',marginTop:28}]}>
+   <Txt style={{fontFamily:f.semibold}}>Primeiros passos</Txt>
+   <Txt style={{fontSize:11,color:c.blue}}>{steps.filter(step=>step.done).length} de 3 concluído</Txt>
+  </View>
+  <View style={{gap:10}}>{steps.map(({title,description,done,action},i)=>{
+   const content=<>
+    <View style={{width:34,height:34,borderRadius:20,backgroundColor:done?c.blue:'#EEF0FF',justifyContent:'center',alignItems:'center'}}>
+     {done?<Ionicons name="checkmark" color="white" size={20}/>:<Txt style={{color:c.blue}}>{i+1}</Txt>}
+    </View>
+    <View style={{flex:1,gap:4}}>
+     <Txt style={{fontFamily:f.medium,fontSize:14}}>{title}</Txt>
+     <Txt style={{fontSize:12,color:c.muted}}>{description}</Txt>
+    </View>
+   </>;
+   const layout=[s.panel,s.row,{minHeight:68,paddingHorizontal:14}];
+   return action?<Pressable key={title} accessibilityRole="button" onPress={action} style={layout}>{content}</Pressable>:
+    <View key={title} style={layout}>{content}</View>;
+  })}</View>
+  <View style={{marginTop:'auto',paddingTop:30,gap:10}}>
+   <Button title="Criar primeira atividade" tone="blue" onPress={()=>go('/institution/new-activity')}/>
+   <Button title="Ir para o painel" tone="outline" textStyle={{color:c.blue}} onPress={()=>replace('/institution/home')}/>
+   <Txt style={{fontSize:11,textAlign:'center',color:c.muted}}>Você pode revisar os dados em Meu Perfil.</Txt>
+  </View>
+ </Frame>;
 }
 const styles=StyleSheet.create({
  choices:{backgroundColor:c.panel,padding:10,borderRadius:18},

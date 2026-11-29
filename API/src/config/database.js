@@ -30,6 +30,8 @@ async function initializeDatabase() {
   const schemaPath = path.join(__dirname, '../../database/schema.sql');
   const schema = await fs.readFile(schemaPath, 'utf8');
   await pool.query(schema);
+  const institutions = await fs.readFile(path.join(__dirname, '../../database/institutions.sql'), 'utf8');
+  await pool.query(institutions);
 }
 
 module.exports = { pool, initializeDatabase };

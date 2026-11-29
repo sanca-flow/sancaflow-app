@@ -27,17 +27,19 @@ export function WelcomeScreen(){
   </View>
  </Frame>;
 }
-export function LoginScreen(){
+export function LoginScreen({institution=false}:{institution?:boolean}){
  const app=useApp();const {submit,pending,error}=useSubmit();
  const [email,setEmail]=useState('');const [password,setPassword]=useState('');
  return <Frame contentStyle={{paddingHorizontal:0,paddingTop:150,paddingBottom:0,backgroundColor:'#F76029'}}><View style={{flex:1,minHeight:702,backgroundColor:'white',borderTopLeftRadius:30,borderTopRightRadius:20,paddingHorizontal:10,paddingVertical:40,justifyContent:'space-between'}}>
  <View style={{gap:24}}><Logo aspectRatio={269/65}/><View style={{gap:16}}>
+ {institution&&<Txt heading style={{color:c.blue}}>Acesso da instituição</Txt>}
  <Txt heading style={{fontSize:36,lineHeight:46.8,letterSpacing:-.72,color:'#210901'}}>Que bom{'\n'}te ver de novo!</Txt>
  <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholderTextColor="#919191" style={styles.loginField}/>
  <View style={{gap:4}}><Field label="Senha" value={password} onChangeText={setPassword} secureTextEntry placeholderTextColor="#919191" style={styles.loginField}/><Pressable accessibilityRole="button" onPress={()=>go('/forgot-password')} style={{paddingHorizontal:18,paddingVertical:4}}><Txt heading style={{fontSize:12,lineHeight:16.8,letterSpacing:-.24,color:'#919191'}}>Esqueceu sua senha?</Txt></Pressable></View>
  {error!==''&&<Txt accessibilityLiveRegion="polite">{error}</Txt>}
- <Button title="Entrar" tone="blue" style={{backgroundColor:'#2D6EFF',minHeight:44,padding:8,borderRadius:20}} textStyle={{fontSize:20,lineHeight:28,letterSpacing:-.4}} disabled={pending} onPress={()=>submit(async()=>{const user=await app.login(email.trim(),password);replace(user.role==='institution'?'/institution/home':'/home');})}/>
+ <Button title="Entrar" tone="blue" style={{backgroundColor:'#2D6EFF',minHeight:44,padding:8,borderRadius:20}} textStyle={{fontSize:20,lineHeight:28,letterSpacing:-.4}} disabled={pending} onPress={()=>submit(async()=>{const user=await app.login(email.trim(),password,institution);replace(user.role==='institution'?'/institution/home':'/home');})}/>
  </View></View>
+ {!institution&&<Button title="Entrar como instituição" tone="text" onPress={()=>go('/institution/login')}/>}
  <Button title="cadastre-se como instituição" tone="text" style={{height:27,minHeight:27,paddingVertical:0}} textStyle={{fontFamily:'PlusJakartaSans_400Regular',fontSize:13,lineHeight:18.2,color:'#AB380D'}} onPress={()=>go('/register-institution')}/>
  </View></Frame>;
 }

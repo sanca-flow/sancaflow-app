@@ -27,6 +27,7 @@ const activityFields = {
   latitude: z.number().min(-90).max(90).optional(),
   longitude: z.number().min(-180).max(180).optional(),
   capacity: z.number().int().min(0).nullable().optional(),
+  minimumAge: z.number().int().min(0).max(130).nullable().optional(),
   maximumAge: z.number().int().min(0).max(130).nullable().optional(),
   imageUrl: activityImage.nullable().optional(),
   description: z.string().max(5000).default(''),

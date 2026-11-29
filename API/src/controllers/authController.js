@@ -12,6 +12,10 @@ async function login(req, res) {
   res.json({ data: result });
 }
 
+async function institutionLogin(req, res) {
+  res.json({ data: await actions.login(req.validated.body, 'institution') });
+}
+
 async function me(req, res) {
   const result = await pool.query(
     'SELECT * FROM users WHERE id = $1',
@@ -40,4 +44,4 @@ async function resetPassword(req, res) {
   res.json({ data: { message: 'Senha alterada com sucesso.' } });
 }
 
-module.exports = { register, login, me, forgotPassword, resetPassword };
+module.exports = { register, login, institutionLogin, me, forgotPassword, resetPassword };

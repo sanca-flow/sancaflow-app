@@ -33,6 +33,7 @@ router.post(
   validate(validator.login),
   asyncHandler(controller.login),
 );
+router.post('/institution/login', authLimiter, validate(validator.login), asyncHandler(controller.institutionLogin));
 router.get('/me', authenticate, asyncHandler(controller.me));
 router.post(
   '/forgot-password',

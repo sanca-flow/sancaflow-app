@@ -32,7 +32,7 @@ export const categories: {id:string; name:string; icon:IconName; color:string}[]
 export type Activity = {
   id:string; title:string; category:string; institution:string; type:'Atividades'|'Instituições'|'Parques';
   image: import('react-native').ImageSourcePropType; institutionLogo?:number; date:string; time:string; address:string; schedule:string;
-  latitude:number|null; longitude:number|null; ownerId:string; createdAt:string; participants:number; capacity?:number|null; maximumAge?:number|null; description:string;
+  latitude:number|null; longitude:number|null; ownerId:string; createdAt:string; participants:number; capacity?:number|null; minimumAge?:number|null; maximumAge?:number|null; description:string;
 };
 export const categoryFor = (id:string) => categories.find(c=>c.id===id) ?? categories[0];
 export const formatDate = (date:string) => date.split('-').reverse().slice(0,2).join('/');
