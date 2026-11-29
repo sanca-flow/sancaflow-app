@@ -38,7 +38,7 @@ export function ActivityScreen(){
 }
 export function SettingsScreen(){
  const app=useApp();
- return <Frame><Header title="Configurações"/><SettingsRows/><Button title="Sair" tone="text" style={{marginTop:32}} onPress={()=>{app.signOut('/');replace('/');}}/></Frame>;
+ return <Frame><Header title="Configurações"/><SettingsRows/><Button title="Sair" tone="text" style={{marginTop:32}} onPress={()=>{app.signOut();replace('/');}}/></Frame>;
 }
 export function EditProfileScreen(){
  const app=useApp();

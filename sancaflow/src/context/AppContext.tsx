@@ -15,7 +15,6 @@ function useAppState() {
     return update;
   },[]);
   const [session, setSession] = useState<Session>();
-  const [unauthenticatedRoute, setUnauthenticatedRoute] = useState<'/' | '/login'>('/login');
   const [interests, setInterests] = useState<string[]>([]);
   const [enrollmentIds, setEnrollmentIds] = useState<string[]>([]);
   const [items, setItems] = useState<Activity[]>([]);
@@ -30,11 +29,10 @@ function useAppState() {
   const refreshId = useRef(0);
   const profileRevision = useRef(0);
 
-  const signOut = useCallback((destination: '/' | '/login' = '/login') => {
+  const signOut = useCallback(() => {
     void persist().catch(()=>{});
     setRestoring(false);
     setRestoreError('');
-    setUnauthenticatedRoute(destination);
     token.current = undefined;
     refreshId.current += 1;
     setSession(undefined);
@@ -172,7 +170,7 @@ function useAppState() {
 
   return {
     removeInstitutionActivity,
-    unauthenticatedRoute, restoring, restoreError, sessionToken:session?.token,
+    restoring, restoreError, sessionToken:session?.token,
     retryRestore:()=>{setRestoreError('');setRestoring(true);setRestoreAttempt(attempt=>attempt+1);},
     user: session?.user, name: session?.user.name ?? '', role: session?.user.role,
     items, categories, enrollmentIds, interests, dashboard, loading, loadError, accountLoading, accountError, refresh, refreshCatalog,
