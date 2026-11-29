@@ -6,11 +6,11 @@ import {Logo} from './ui';
 
 const photos=[
  require('../../assets/figma/images/welcome/0.png'),
- require('../../assets/figma/images/welcome/1.png'),
- require('../../assets/figma/images/welcome/2.png'),
- require('../../assets/figma/images/welcome/3.png'),
- require('../../assets/figma/images/welcome/4.png'),
- require('../../assets/figma/images/welcome/5.png'),
+ require('../../assets/figma/images/welcome/1.jpg'),
+ require('../../assets/figma/images/welcome/2.jpg'),
+ require('../../assets/figma/images/welcome/3.jpg'),
+ require('../../assets/figma/images/welcome/4.jpg'),
+ require('../../assets/figma/images/welcome/5.jpg'),
 ];
 const steps=Array.from({length:49},(_,index)=>index/48);
 const turn=2*Math.PI;
