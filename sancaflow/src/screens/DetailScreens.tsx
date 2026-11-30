@@ -2,10 +2,9 @@ import React,{useEffect,useState} from 'react';
 import {View,Linking,Pressable,Modal,StyleSheet} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {useLocalSearchParams} from 'expo-router';
-import {Frame,Txt,Button,Header,Field,CategoryIcon,EmptyState,go,replace,s} from '../components/ui';
+import {Frame,Txt,Button,Header,Field,CategoryIcon,EmptyState,ProfileShortcuts,go,replace,s} from '../components/ui';
 import {ActivityMeta,InstitutionBadge} from '../components/ActivityCard';
 import {FigmaImage} from '../components/FigmaImage';
-import {SettingsRows} from './ParticipantScreens';
 import {useApp} from '../context/AppContext';
 import {categoryFor,type Activity} from '../data/mock';
 import {api,ApiError} from '../data/api';
@@ -38,7 +37,7 @@ export function ActivityScreen(){
 }
 export function SettingsScreen(){
  const app=useApp();
- return <Frame><Header title="Configurações"/><SettingsRows/><Button title="Sair" tone="text" style={{marginTop:32}} onPress={()=>{app.signOut();replace('/');}}/></Frame>;
+ return <Frame><Header title="Configurações"/><ProfileShortcuts inSettings/><Button title="Sair" tone="text" style={{marginTop:32}} onPress={()=>{app.signOut();replace('/');}}/></Frame>;
 }
 export function EditProfileScreen(){
  const app=useApp();

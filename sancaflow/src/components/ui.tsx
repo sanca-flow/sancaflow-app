@@ -63,15 +63,15 @@ export function ProfileBanner({name,avatarUrl,institution=false,onEdit,onSetting
   <IconButton icon="settings-outline" label="Configurações" color="white" onPress={onSettings}/>
  </LinearGradient>;
 }
-export function ProfileShortcuts() {
+export function ProfileShortcuts({inSettings=false}:{inSettings?:boolean}) {
  const shortcuts=[
   {title:'Configurações',path:'/settings'},
-  {title:'Notificações',path:'/permissions'},
+  {title:inSettings?'Permissões e notificações':'Notificações',path:'/permissions'},
   {title:'Sobre',path:'/info?topic=Sobre'},
   {title:'Ajuda',path:'/info?topic=Ajuda'},
  ];
  return <View style={{marginTop:24,paddingHorizontal:12}}>
-  {shortcuts.map(({title,path})=><Pressable key={title} accessibilityRole="button" onPress={()=>go(path)} style={[s.row,s.profileLink]}>
+  {shortcuts.filter(({path})=>!inSettings||path!=='/settings').map(({title,path})=><Pressable key={title} accessibilityRole="button" accessibilityLabel={title} onPress={()=>go(path)} style={[s.row,s.profileLink]}>
    <Txt style={{fontSize:20}}>{title}</Txt>
    <View style={s.profileArrow}><Ionicons name="arrow-forward" size={20} color={c.ink}/></View>
   </Pressable>)}
