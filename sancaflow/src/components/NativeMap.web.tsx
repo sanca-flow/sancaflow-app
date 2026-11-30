@@ -26,8 +26,8 @@ export default function NativeMap({items,selectedId,onSelect,preview=false,locat
    const current=leaflet.map(node,{zoomControl:false,dragging:!preview,scrollWheelZoom:!preview,
     doubleClickZoom:!preview,boxZoom:!preview,touchZoom:!preview,keyboard:!preview}).setView(center,14);
    instance=current;
-   leaflet.tileLayer('https://basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png',{
-    maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+   leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
    }).on('tileload',()=>setFailed(false)).on('tileerror',()=>setFailed(true)).addTo(current);
    if(!preview)leaflet.control.zoom({position:'bottomright'}).addTo(current);
    resize=new ResizeObserver(()=>current.invalidateSize({pan:false}));
